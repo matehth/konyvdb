@@ -12,7 +12,7 @@ A szkripteket a fájlnév elején szereplő sorszám szerinti sorrendben kell fu
 | --- | --- | --- |
 | 0 | `00_sys.sql` | Létrehozza a `konyvgyujtemeny` felhasználót (`12345678` jelszóval) és megadja a szükséges jogosultságokat. |
 
-### 2. Adatbázis-objektumok és tesztadatok (`konyvgyujtemeny` felhasználóként)
+### 2. Adatbázis-objektumok, tesztadatok és tesztek (`konyvgyujtemeny` felhasználóként)
 
 Jelentkezz be a `konyvgyujtemeny` felhasználóval, majd futtasd az alábbi fájlokat sorrendben:
 
@@ -26,4 +26,5 @@ Jelentkezz be a `konyvgyujtemeny` felhasználóval, majd futtasd az alábbi fáj
 | 6 | `06_pkg_konyvgyujtemeny.sql` | `PKG_KONYVGYUJTEMENY` CRUD csomag. |
 | 7 | `07_views.sql` | Riportnézetek létrehozása. |
 | 8 | `08_scheduler.sql` | `JOB_NAPLO_TISZTITAS` ütemezett feladat létrehozása. |
-| 9 | `09_test_data.sql` | *(Opcionális)* Tesztadatok betöltése. Manuális commit. |
+| 9 | `09_test_data.sql` | Tesztadatok betöltése. Manuális commit. |
+| 10 | `10_tests.sql` | Tesztek futtatása (14 teszt). |
