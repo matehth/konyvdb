@@ -201,8 +201,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
     RETURNING mu_id INTO p_mu_id;
   
   EXCEPTION
-    WHEN pkg_naplo.e_ervenytelen_ev THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_szerzo_nev=' ||
@@ -261,9 +259,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
       ,p_formatum)
     RETURNING kiadas_id INTO p_kiadas_id;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_ervenytelen_ev THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_mu_id=' ||
@@ -307,8 +302,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
       (p_kiadas_id
       ,p_megjegyzes);
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_kiadas_id=' ||
@@ -325,34 +318,37 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
     c_func_name CONSTANT VARCHAR2(30) := 'GET_PELDANY_ADATLAP';
     v_konyv_adatlap t_konyv_rekord;
   BEGIN
-    SELECT t_konyv_rekord(p.peldany_id,
-                          k.kiadas_id,
-                          m.mu_id,
-                          sz.nev,
-                          m.eredeti_cim,
-                          m.megjelenes_eve,
-                          k.kiado,
-                          k.kiadas_cime,
-                          k.kiadas_eve,
-                          k.isbn,
-                          k.formatum,
-                          p.megjegyzes)
-      INTO v_konyv_adatlap
-      FROM peldany p
-      JOIN kiadas k
-        ON p.kiadas_id = k.kiadas_id
-      JOIN mu m
-        ON k.mu_id = m.mu_id
-      JOIN szerzo sz
-        ON m.szerzo_id = sz.szerzo_id
-     WHERE p.peldany_id = p_peldany_id;
+    BEGIN
+      SELECT t_konyv_rekord(p.peldany_id,
+                            k.kiadas_id,
+                            m.mu_id,
+                            sz.nev,
+                            m.eredeti_cim,
+                            m.megjelenes_eve,
+                            k.kiado,
+                            k.kiadas_cime,
+                            k.kiadas_eve,
+                            k.isbn,
+                            k.formatum,
+                            p.megjegyzes)
+        INTO v_konyv_adatlap
+        FROM peldany p
+        JOIN kiadas k
+          ON p.kiadas_id = k.kiadas_id
+        JOIN mu m
+          ON k.mu_id = m.mu_id
+        JOIN szerzo sz
+          ON m.szerzo_id = sz.szerzo_id
+       WHERE p.peldany_id = p_peldany_id;
+    EXCEPTION
+      WHEN no_data_found THEN
+        raise_application_error(pkg_naplo.gc_nem_talalhato,
+                                'A megadott azonosítójú (' || p_peldany_id ||
+                                ') példány nem található.');
+    END;
   
     RETURN v_konyv_adatlap;
   EXCEPTION
-    WHEN no_data_found THEN
-      raise_application_error(pkg_naplo.gc_nem_talalhato,
-                              'A megadott azonosítójú (' || p_peldany_id ||
-                              ') példány nem található.');
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_peldany_id=' ||
@@ -405,8 +401,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
   
     RETURN v_kiadasok;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_mu_id=' ||
@@ -439,8 +433,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
   
     RETURN v_peldany_db;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_mu_id=' ||
@@ -486,9 +478,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') szerző nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_ervenytelen_ev THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_szerzo_id=' ||
@@ -542,9 +531,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') mű nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_ervenytelen_ev THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_mu_id=' ||
@@ -603,9 +589,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') kiadás nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_ervenytelen_ev THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_kiadas_id=' ||
@@ -640,8 +623,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') példány nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_peldany_id=' ||
@@ -710,9 +691,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') szerző nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_torles_tiltva THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_szerzo_id=' ||
@@ -771,9 +749,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') mű nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_torles_tiltva THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_mu_id=' ||
@@ -830,9 +805,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') kiadás nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato
-         OR pkg_naplo.e_torles_tiltva THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_kiadas_id=' ||
@@ -858,8 +830,6 @@ CREATE OR REPLACE PACKAGE BODY pkg_konyvgyujtemeny IS
                               ') példány nem található.');
     END IF;
   EXCEPTION
-    WHEN pkg_naplo.e_nem_talalhato THEN
-      RAISE;
     WHEN OTHERS THEN
       pkg_naplo.hiba_naplozas(p_uzenet      => SQLERRM,
                               p_parameterek => 'p_peldany_id=' ||
